@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year-End Tab Burn</title>
+  <link rel="stylesheet" href="burn.css" />
+</head>
+<body>
+  <div class="scene-bg" aria-hidden="true"></div>
+  <div class="scene-glow" aria-hidden="true"></div>
+  <div id="doorFlash" class="door-flash" aria-hidden="true"></div>
+
+  <header class="hud">
+    <div class="hud-left">
+      <span class="brand-title">Year-End Tab Burn</span>
+      <span id="progressPill" class="pill">0 / 0</span>
+    </div>
+    <div class="hud-right">
+      <button id="staleBatchBtn" class="hud-btn hud-btn-warm hidden" type="button"></button>
+      <button id="demoBtn" class="hud-btn" type="button">Demo (12)</button>
+    </div>
+  </header>
+
+  <main id="stageView" class="stage">
+    <div id="queueLayer" class="queue-layer" aria-hidden="true"></div>
+    <div id="flightLayer" class="flight-layer" aria-hidden="true"></div>
+    <section id="activeSlot" class="active-slot" aria-live="polite"></section>
+
+    <div id="controls" class="controls">
+      <button id="undoBtn" class="action-btn btn-undo" type="button" disabled title="Undo (← or Z)">
+        <span class="btn-key">←</span>
+        <span class="btn-label">Undo</span>
+      </button>
+      <button id="burnBtn" class="action-btn btn-burn" type="button">
+        <span class="btn-label">Thank you</span>
+        <span class="btn-key-stack">
+          <span class="btn-key">↑</span>
+          <span class="btn-key">Space</span>
+        </span>
+      </button>
+      <button id="keepBtn" class="action-btn btn-keep" type="button">
+        <span class="btn-label">Bring to 2027 →</span>
+        <span class="btn-key">→</span>
+      </button>
+    </div>
+  </main>
+
+  <section id="receiptView" class="receipt-view hidden" aria-live="polite">
+    <div class="receipt-card">
+      <p class="receipt-kicker">2026 → 2027</p>
+      <h1 class="receipt-title">Heaven's Receipt</h1>
+      <p id="receiptSummary" class="receipt-summary"></p>
+
+      <div class="receipt-stats">
+        <div class="stat-box">
+          <span id="statBurned" class="stat-num">0</span>
+          <span class="stat-label">Thanked &amp; released</span>
+        </div>
+        <div class="stat-box">
+          <span id="statKept" class="stat-num">0</span>
+          <span class="stat-label">Brought to 2027</span>
+        </div>
+      </div>
+
+      <div id="receiptListWrap" class="receipt-list-wrap">
+        <div class="receipt-list-head">
+          <span>Released tabs (nothing disappears without a trace)</span>
+        </div>
+        <ul id="receiptList" class="receipt-list"></ul>
+      </div>
+
+      <div class="receipt-actions">
+        <button id="closeBtn" class="receipt-btn-primary" type="button">Close &amp; enjoy 2027</button>
+        <div class="receipt-sub-actions">
+          <button id="copyMdBtn" class="receipt-sub-btn" type="button">Copy Markdown</button>
+          <span class="receipt-sub-sep" aria-hidden="true">·</span>
+          <button id="saveTxtBtn" class="receipt-sub-btn" type="button">Save .txt</button>
+        </div>
+      </div>
+
+      <div class="receipt-footer">
+        <a id="kofiLink" class="kofi-link" href="https://ko-fi.com/" target="_blank" rel="noopener noreferrer">
+          Leave a thank-you coffee ($5)
+        </a>
+        <p class="maker-line">
+          Made by Yuta (<a href="https://x.com/jpgateway_dev" target="_blank" rel="noopener noreferrer">@jpgateway_dev</a>)
+          · Also built <a href="https://github.com/AIsenpai-ait/burn-note" target="_blank" rel="noopener noreferrer">Burn Note for Claude</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script src="burn.js"></script>
+</body>
+</html>
