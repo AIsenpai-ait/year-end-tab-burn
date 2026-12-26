@@ -1,5 +1,7 @@
 # Year-End Tab Burn
 
+https://github.com/user-attachments/assets/c9b63b82-b867-4a7d-9f5d-01bb737a7379
+
 A small Chrome and Edge extension for clearing out your 2026 tabs before the new year. Line up the tabs sitting in your window, thank the ones you are done with, and carry the rest into 2027.
 
 ## How it works
