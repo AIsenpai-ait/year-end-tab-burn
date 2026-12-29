@@ -24,7 +24,7 @@ Moving to another computer? Use **Deactivate on this browser** to free up your k
 
 ## Privacy & permissions
 - **Two permissions:** `tabs` to list and close tabs, `storage` for the Pro license, settings, and archive. No `host_permissions`, no third-party libraries.
-- **Tabs stay local:** Tab titles and URLs are never sent anywhere. The free version doesn't save them either.
+- **Your tab list stays with you:** Tab titles and URLs are never sent to us or any tracking service. The free version doesn't save them either.
 - **License requests only:** Activating or deactivating Pro contacts `api.polar.sh` with your key.
 - **Favicons:** Your browser may load site icons from the sites themselves when it shows your tabs or archive.
 - **No background reloading:** Tabs are never loaded automatically. If you want to check a page before deciding, click **Preview inside sheet** (for sites that block embedded previews, use **Switch to this tab**).
@@ -33,7 +33,10 @@ Moving to another computer? Use **Deactivate on this browser** to free up your k
 - Undoing a closed tab reopens its URL, so unsaved form inputs or scroll positions will not be restored.
 - Full privacy details are in [PRIVACY.md](./PRIVACY.md).
 
-## Install locally (while store review is pending)
+## Install
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/mibflddcgchekoicbemgmjkghhinnfpk).
+
+Or install it locally:
 1. Download or clone this repo.
 2. Open `chrome://extensions` (or `edge://extensions`).
 3. Turn on **Developer mode** in the top right.

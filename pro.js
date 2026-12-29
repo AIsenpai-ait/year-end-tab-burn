@@ -18,6 +18,7 @@ const TabBurnPro = (() => {
   const LICENSE_KEYS = ["isPro", "licenseKey", "activationId", "activatedAt"];
   const MODES = ["year-end", "everyday"];
   const THEMES = ["heaven", "campfire", "paper-plane"];
+  const BADGE_THRESHOLDS = [0, 15, 25, 40];
   const DEFAULT_SETTINGS = { mode: "year-end", theme: "heaven", badgeThreshold: 25 };
 
   const byId = (id) => document.getElementById(id);
@@ -80,7 +81,9 @@ const TabBurnPro = (() => {
       settings = {
         mode: MODES.includes(saved.mode) ? saved.mode : DEFAULT_SETTINGS.mode,
         theme: THEMES.includes(saved.theme) ? saved.theme : DEFAULT_SETTINGS.theme,
-        badgeThreshold: saved.badgeThreshold
+        badgeThreshold: BADGE_THRESHOLDS.includes(saved.badgeThreshold)
+          ? saved.badgeThreshold
+          : DEFAULT_SETTINGS.badgeThreshold
       };
     }
     render();
@@ -189,6 +192,10 @@ const TabBurnPro = (() => {
         return;
       }
       const { id } = await res.json();
+      if (typeof id !== "string" || !id) {
+        showMessage("The license service isn't responding properly. Try again soon.", true);
+        return;
+      }
       const next = { isPro: true, licenseKey: key, activationId: id, activatedAt: Date.now() };
       try {
         await chrome.storage.local.set(next);
@@ -239,7 +246,8 @@ const TabBurnPro = (() => {
   async function readArchive() {
     if (!HAS_STORAGE) return [];
     const stored = await chrome.storage.local.get("archive");
-    return Array.isArray(stored.archive) ? stored.archive : [];
+    if (!Array.isArray(stored.archive)) return [];
+    return stored.archive.filter((e) => e && isHttpUrl(e.url));
   }
 
   // The lock keeps rapid closes, and other open Tab Burn pages, from overwriting each other
