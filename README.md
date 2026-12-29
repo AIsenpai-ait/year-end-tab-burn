@@ -1,14 +1,21 @@
 # Year-End Tab Burn
 
-A small browser extension for clearing out your 2026 tabs before the new year. Line up the tabs sitting in your window, thank the ones you are done with, and carry the rest into 2027.
+https://github.com/user-attachments/assets/c9b63b82-b867-4a7d-9f5d-01bb737a7379
+
+A small Chrome and Edge extension for clearing out your 2026 tabs before the new year. Line up the tabs sitting in your window, thank the ones you are done with, and carry the rest into 2027.
+
+## Install
+
+- [Chrome Web Store](https://chromewebstore.google.com/detail/mibflddcgchekoicbemgmjkghhinnfpk)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/yearend-tab-burn/gcbpgihknjcnicckhmoncnhgaeoncaea)
 
 ## How it works
 1. Click the **Year-End Tab Burn** icon in your toolbar.
 2. Your open tabs in the current window line up along the 2026 road (pinned tabs and browser system pages are skipped automatically).
 3. Go through them one by one:
-   - **`↑` / `Space` / `Enter` (Thank you):** Closes the tab and sends it up into the sky.
-   - **`→` (Bring to 2027):** Keeps the tab open and sends it running through the 2027 door.
-   - **`←` / `Z` (Undo):** Brings back the tab you just closed or kept.
+  - **`↑` / `Space` / `Enter` (Thank you):** Closes the tab and sends it up into the sky.
+  - **`→` (Bring to 2027):** Keeps the tab open and sends it running through the 2027 door.
+  - **`←` / `Z` (Undo):** Brings back the tab you just closed or kept.
 4. At the end, you get **Heaven's Receipt**, a list of every tab you closed (copy as Markdown or save as `.txt`). Close the tab and get back to your day.
 
 Everything above is free.
@@ -33,10 +40,7 @@ Moving to another computer? Use **Deactivate on this browser** to free up your k
 - Undoing a closed tab reopens its URL, so unsaved form inputs or scroll positions will not be restored.
 - Full privacy details are in [PRIVACY.md](./PRIVACY.md).
 
-## Install
-Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/mibflddcgchekoicbemgmjkghhinnfpk).
-
-Or install it locally:
+## Run locally
 1. Download or clone this repo.
 2. Open `chrome://extensions` (or `edge://extensions`).
 3. Turn on **Developer mode** in the top right.
