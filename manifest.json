@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Year-End Tab Burn",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A peaceful year-end ritual to review your open tabs, thank and close the ones you no longer need, and bring the rest into 2027.",
   "permissions": [
-    "tabs"
+    "tabs",
+    "storage"
   ],
   "background": {
     "service_worker": "background.js"

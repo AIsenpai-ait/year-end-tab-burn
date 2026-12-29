@@ -233,6 +233,11 @@ body {
   z-index: 15;
 }
 
+/* The last sheet arrives while the one before it is still leaving */
+.active-slot.is-behind-flight {
+  z-index: 11;
+}
+
 .paper-wrap {
   position: relative;
   width: var(--paper-w);
@@ -532,7 +537,9 @@ body {
   box-shadow: 0 8px 22px rgba(45, 56, 74, 0.14);
   white-space: nowrap;
   z-index: 20;
-  animation: whisperPop 260ms ease forwards;
+  animation:
+    whisperPop 200ms ease forwards,
+    whisperFade 260ms ease 520ms forwards;
 }
 
 @keyframes whisperPop {
@@ -540,87 +547,11 @@ body {
   100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
-/* 1) Rare: True 3D Bow — top half of the real paper bends forward toward the user at the 50% waist */
-.bow-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  perspective: 920px;
+@keyframes whisperFade {
+  to { opacity: 0; transform: translate(-50%, -14px); }
 }
 
-.bow-half {
-  position: absolute;
-  inset: 0;
-}
-
-.bow-half-bottom {
-  clip-path: inset(50% 0 0 0);
-}
-
-.bow-half-bottom .paper-halo {
-  display: none;
-}
-
-.bow-half-top {
-  transform-origin: 50% 50%;
-  will-change: transform, filter;
-  animation: paperBowForward 460ms cubic-bezier(0.28, 0.72, 0.3, 1) forwards;
-}
-
-.bow-half-top .paper-sheet {
-  clip-path: inset(0 0 50% 0);
-}
-
-.bow-crease-shadow {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 100%;
-  height: 36px;
-  pointer-events: none;
-  z-index: 14;
-  background: linear-gradient(to bottom, rgba(35, 32, 26, 0.24), rgba(35, 32, 26, 0));
-  opacity: 0;
-  animation: bowShadow 460ms ease forwards;
-}
-
-@keyframes paperBowForward {
-  0% {
-    transform: rotateX(0deg);
-    filter: brightness(1);
-  }
-  42% {
-    transform: rotateX(-64deg);
-    filter: brightness(0.92);
-  }
-  74% {
-    transform: rotateX(-60deg);
-    filter: brightness(0.93);
-  }
-  100% {
-    transform: rotateX(-16deg);
-    filter: brightness(0.98);
-  }
-}
-
-@keyframes bowShadow {
-  0% { opacity: 0; }
-  40% { opacity: 1; }
-  74% { opacity: 0.9; }
-  100% { opacity: 0.15; }
-}
-
-.flight-item.anim-rare-bow {
-  animation: ascendAfterBow 920ms cubic-bezier(0.24, 0.05, 0.25, 1) forwards;
-}
-
-@keyframes ascendAfterBow {
-  0%, 40% { transform: translate(0, 0) scale(1); opacity: 1; filter: brightness(1); }
-  60% { transform: translate(0, -18vh) scale(0.62); opacity: 0.96; filter: brightness(1.22); }
-  100% { transform: translate(0, -84vh) scale(0.24); opacity: 0; filter: brightness(1.75); }
-}
-
-/* 2) Rare: Blush */
+/* Rare: Blush */
 .blush-cheek {
   position: absolute;
   top: 42%;
@@ -636,7 +567,7 @@ body {
 .blush-cheek.left { left: 15%; }
 .blush-cheek.right { right: 15%; }
 
-.flight-item.anim-rare-blush .paper-sheet {
+.flight-item.rare-blush .paper-sheet {
   animation: shyWiggle 460ms ease-in-out;
 }
 
@@ -648,11 +579,7 @@ body {
   100% { transform: rotate(0deg); }
 }
 
-.flight-item.anim-rare-blush {
-  animation: ascendExpressive 680ms cubic-bezier(0.22, 0.08, 0.28, 1) forwards;
-}
-
-/* 3) Rare: Cry */
+/* Rare: Cry */
 .tear-drop {
   position: absolute;
   top: 36%;
@@ -675,7 +602,7 @@ body {
   100% { opacity: 0.15; transform: translateY(120px) scale(0.85); }
 }
 
-.flight-item.anim-rare-cry .paper-sheet {
+.flight-item.rare-cry .paper-sheet {
   animation: cryTremble 440ms linear;
 }
 
@@ -685,17 +612,6 @@ body {
   36% { transform: translateX(3px) rotate(0.8deg); }
   54% { transform: translateX(-2.5px) rotate(-0.6deg); }
   72% { transform: translateX(2.5px) rotate(0.6deg); }
-}
-
-.flight-item.anim-rare-cry {
-  animation: ascendExpressive 700ms cubic-bezier(0.22, 0.08, 0.28, 1) forwards;
-}
-
-@keyframes ascendExpressive {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; filter: brightness(1); }
-  24% { transform: translate(0, -24vh) scale(0.56); opacity: 1; filter: brightness(1.1); }
-  62% { transform: translate(0, -44vh) scale(0.46); opacity: 0.95; filter: brightness(1.22); }
-  100% { transform: translate(0, -86vh) scale(0.24); opacity: 0; filter: brightness(1.7); }
 }
 
 /* ===== Run to 2027 Door ===== */
@@ -1029,22 +945,6 @@ body {
   gap: 7px;
 }
 
-.kofi-link {
-  display: inline-block;
-  margin: 0 auto;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #7c5812;
-  text-decoration: none;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: #fbf3dd;
-}
-
-.kofi-link:hover {
-  background: #f6e7c1;
-}
-
 .maker-line {
   margin: 0;
   font-size: 11.5px;
@@ -1181,4 +1081,693 @@ body {
 .preview-btn:hover {
   background: #f3f1ea;
   border-color: rgba(90, 86, 78, 0.5);
+}
+
+/* ===== Scenes ===== */
+body[data-theme="heaven"][data-mode="everyday"] .scene-bg {
+  background-image: url("bg-everyday.jpg");
+}
+
+body[data-theme="campfire"] .scene-bg {
+  background-color: #10151f;
+  background-image: url("bg-campfire.jpg");
+}
+
+body[data-theme="paper-plane"] .scene-bg {
+  background-color: #8ec3ec;
+  background-image: url("bg-paper-plane.jpg");
+}
+
+body:not([data-theme="heaven"]) .scene-glow,
+body:not([data-theme="heaven"]) .paper-halo {
+  display: none;
+}
+
+/* ===== Campfire: the sheet drops into the fire, then rises as sparks and ash ===== */
+/* Distance from the sheet's center (47vh) to the fire in bg-campfire.jpg (66% down a 16:9 cover image) */
+.flight-item.anim-campfire {
+  --to-fire: calc(3vh + 0.16 * max(100vh, 56.25vw));
+}
+
+/* These two play in front of the next sheet, which is already sliding in */
+.flight-layer:has(.anim-campfire, .anim-plane) {
+  z-index: 16;
+}
+
+/* The mask is taller than the sheet and slides up, so the paper burns away from the bottom edge.
+   The glow uses the same size and motion, which keeps it on the burning edge. */
+.flight-item.anim-campfire .paper-wrap {
+  mask: linear-gradient(to bottom, #000 0 47%, transparent 54%) 0 0 / 100% 230% no-repeat;
+  animation:
+    campfireSink 480ms forwards,
+    campfireMask 480ms ease-in forwards;
+}
+
+.flight-item.anim-campfire .paper-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  background: linear-gradient(to bottom, transparent 18%, #ffc27a 31%, #ff7f27 39%, #b8330a 43%, #4a2010 46%, #160d09 49%) 0 0 / 100% 230% no-repeat;
+  animation: campfireGlow 480ms ease-in both;
+}
+
+/* Just before it is gone, the last scrap tips over and shrivels */
+@keyframes campfireSink {
+  0% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7); }
+  60% { transform: translateY(calc(var(--to-fire) * 0.39)) scale(0.71) rotate(0deg); animation-timing-function: cubic-bezier(0.4, 0.34, 0.7, 0.75); }
+  100% { transform: translateY(var(--to-fire)) scale(0.24, 0.17) rotate(-12deg); }
+}
+
+@keyframes campfireMask {
+  to { mask-position: 0 100%; }
+}
+
+@keyframes campfireGlow {
+  from { opacity: 0; }
+  15% { opacity: 1; }
+  to { background-position: 0 100%; }
+}
+
+.embers {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--to-fire));
+}
+
+/* The fire flares up as the paper lands */
+.embers::before {
+  content: "";
+  position: absolute;
+  width: 52vh;
+  height: 52vh;
+  left: -26vh;
+  top: -32vh;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 178, 82, 0.6), rgba(255, 120, 30, 0.2) 45%, transparent 70%);
+  animation: fireFlare 640ms ease-out 180ms forwards;
+}
+
+@keyframes fireFlare {
+  0% { opacity: 0; transform: scale(0.5); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+.embers span {
+  position: absolute;
+  opacity: 0;
+  animation: emberRise 920ms cubic-bezier(0.2, 0.5, 0.5, 1) var(--delay) forwards;
+}
+
+.ember {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff0b8 0%, #ff9a3c 45%, rgba(255, 84, 20, 0) 75%);
+  box-shadow: 0 0 12px 3px rgba(255, 132, 42, 0.6);
+}
+
+.ash {
+  width: 10px;
+  height: 7px;
+  background: #a89f97;
+  clip-path: polygon(8% 30%, 55% 0, 100% 42%, 70% 100%, 18% 84%);
+}
+
+@keyframes emberRise {
+  0% { opacity: 0; transform: translate(var(--from), 0) scale(1.2); }
+  18% { opacity: 1; }
+  60% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--drift), var(--rise)) rotate(260deg) scale(0.45); }
+}
+
+/* ===== Paper Plane: the sheet folds into a dart and flies off into the sky ===== */
+.flight-item.anim-plane {
+  filter: drop-shadow(0 12px 14px rgba(38, 72, 110, 0.28));
+  animation: planeFly 740ms cubic-bezier(0.45, 0.05, 0.6, 1) forwards;
+}
+
+@keyframes planeFly {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  30% { transform: translate(-2vw, 2vh) rotate(-10deg) scale(0.58); opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate(40vw, -58vh) rotate(-32deg) scale(0.13); opacity: 0; }
+}
+
+.flight-item.anim-plane .paper-wrap {
+  animation: planeFold 240ms ease-in-out forwards;
+}
+
+@keyframes planeFold {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 50%); }
+  100% { clip-path: polygon(0 26%, 100% 50%, 100% 50%, 10% 78%, 18% 54%); }
+}
+
+/* Folded faces: a lit wing, the crease, and a shaded wing */
+.flight-item.anim-plane .paper-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: conic-gradient(from 262deg at 100% 50%, #cfd8e4 0 7deg, #aebccd 7deg 8.5deg, #f3f6fa 8.5deg 13deg, #ffffff 13deg 60deg, #cfd8e4 60deg);
+  animation: planeFaces 240ms ease-in forwards;
+}
+
+@keyframes planeFaces {
+  40% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ===== Archive & Pro Panels ===== */
+.hud-btn-quiet {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48));
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(70, 84, 108, 0.12), 0 4px 14px rgba(45, 58, 78, 0.1);
+}
+
+body[data-theme="campfire"] .hud-btn-quiet,
+body[data-theme="campfire"] .pill {
+  color: #fdf1de;
+  background: rgba(22, 24, 34, 0.62);
+  border-color: rgba(255, 220, 168, 0.5);
+}
+
+body[data-theme="campfire"] .hud-btn-quiet {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+body[data-theme="campfire"] .hud-btn-quiet:hover {
+  background: rgba(54, 46, 44, 0.82);
+}
+
+/* One quiet focus ring everywhere, in the paper's gold instead of the browser default */
+:focus-visible {
+  outline: 2px solid rgba(178, 140, 78, 0.8);
+  outline-offset: 2px;
+}
+
+.panel:focus-visible {
+  outline: none;
+}
+
+.panel-input:focus-visible {
+  outline: none;
+  border-color: #b28c4e;
+  box-shadow: 0 0 0 3px rgba(178, 140, 78, 0.2);
+}
+
+.panel {
+  width: min(460px, 94vw);
+  max-height: 84vh;
+  padding: 0;
+  border: 1px solid var(--paper-edge);
+  border-radius: 14px;
+  color: var(--ink);
+  background: #fdfcf8;
+  box-shadow:
+    inset 0 0 0 5px #fdfcf8,
+    inset 0 0 0 6px rgba(178, 150, 100, 0.3),
+    0 2px 6px rgba(34, 40, 56, 0.1),
+    0 30px 70px rgba(24, 30, 46, 0.32);
+  overflow: hidden;
+}
+
+.panel::backdrop {
+  background: rgba(40, 48, 62, 0.28);
+}
+
+.panel-body {
+  max-height: calc(84vh - 14px);
+  margin: 6px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.panel [hidden] {
+  display: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.panel-close,
+.archive-remove {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #7c766b;
+  font-size: 19px;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.panel-close:hover,
+.archive-remove:hover {
+  color: #2f2d28;
+  background: rgba(120, 114, 102, 0.1);
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-features {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #46433e;
+}
+
+.panel-features li + li {
+  margin-top: 6px;
+}
+
+.panel-note,
+.panel-message {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.panel-note:empty,
+.panel-message:empty {
+  display: none;
+}
+
+.panel-message {
+  font-size: 13px;
+  color: #3d6b45;
+}
+
+.panel-message.is-error {
+  color: #a13d2b;
+}
+
+.panel-btn {
+  appearance: none;
+  display: inline-block;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: #ffffff;
+  background: #232b38;
+  cursor: pointer;
+}
+
+.panel-btn:hover {
+  background: #313c4f;
+}
+
+.panel-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.panel-input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid rgba(120, 114, 102, 0.35);
+  border-radius: 8px;
+  user-select: text;
+}
+
+.panel-quiet-btn {
+  align-self: center;
+}
+
+.license-form {
+  padding-top: 12px;
+  border-top: 1px solid rgba(160, 154, 144, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.license-row {
+  display: flex;
+  gap: 8px;
+}
+
+.license-row .panel-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f0ede4;
+}
+
+.segmented button {
+  appearance: none;
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  color: #635f57;
+  background: transparent;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  color: #262420;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(34, 48, 70, 0.16);
+}
+
+.setting .panel-note {
+  font-weight: 400;
+}
+
+.setting-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hint-btn {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid rgba(160, 146, 120, 0.5);
+  border-radius: 50%;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  color: #7c766b;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hint-btn:hover {
+  color: #2f2d28;
+  background: rgba(120, 114, 102, 0.1);
+}
+
+/* pro.js places it just above the label when it opens */
+.hint {
+  position: fixed;
+  inset: auto;
+  width: 270px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--paper-edge);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #46433e;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(24, 30, 46, 0.2);
+}
+
+.hint p {
+  margin: 10px 0 0;
+}
+
+.hint-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px 9px 10px;
+  border-radius: 8px;
+  background: #f0ede4;
+}
+
+.hint-address {
+  flex: 1;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.hint-icon {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+
+.hint-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+
+/* Same color as setBadgeBackgroundColor in background.js */
+.hint-badge {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+  background: #6f6c66;
+}
+
+.panel-archive {
+  width: min(580px, 94vw);
+}
+
+/* As tall as its content. pro.js sets --open-height, so searching doesn't make the panel jump. */
+.panel-archive:not(.is-empty) .panel-body {
+  min-height: min(var(--open-height, 0px), calc(84vh - 14px));
+  max-height: min(640px, calc(84vh - 14px));
+}
+
+.panel-input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  appearance: none;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid rgba(160, 146, 120, 0.4);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 12px;
+  color: #5d584f;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: rgba(120, 114, 102, 0.08);
+}
+
+.chip[aria-pressed="true"] {
+  color: #ffffff;
+  background: #232b38;
+  border-color: #232b38;
+}
+
+.archive-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.is-empty .archive-list {
+  display: none;
+}
+
+.archive-list h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 8px 6px 6px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: #8b7650;
+  background: #fdfcf8;
+}
+
+.archive-list ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows off screen are skipped, so the list stays quick after many "Show more" clicks */
+.archive-list li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px dashed rgba(160, 154, 144, 0.24);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 51px;
+}
+
+.archive-open {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  padding: 8px 6px;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.archive-open:hover {
+  background: rgba(120, 114, 102, 0.08);
+}
+
+.archive-more {
+  display: block;
+  margin: 4px auto 8px;
+}
+
+/* Rows clip at their edge, so the ring goes inside */
+.archive-list :focus-visible {
+  outline-offset: -2px;
+}
+
+.archive-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-previews {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.theme-previews figure {
+  margin: 0;
+}
+
+.theme-previews img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px rgba(120, 104, 76, 0.25), 0 3px 8px rgba(34, 48, 70, 0.14);
+}
+
+.theme-previews button,
+.preview-image {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.theme-previews button {
+  border-radius: 7px;
+  cursor: zoom-in;
+}
+
+.preview-dialog {
+  width: min(1200px, 92vw, 150vh);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 30px 70px rgba(24, 30, 46, 0.45);
+}
+
+.preview-dialog::backdrop {
+  background: rgba(24, 28, 38, 0.55);
+}
+
+.preview-image {
+  cursor: zoom-out;
+}
+
+.preview-image:focus-visible {
+  outline-offset: -3px;
+}
+
+.preview-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.theme-previews figcaption {
+  margin-top: 5px;
+  font-size: 11.5px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.leftover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }

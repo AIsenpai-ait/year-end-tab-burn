@@ -2,9 +2,13 @@
   "use strict";
 
   const HAS_CHROME_TABS = typeof chrome !== "undefined" && !!chrome.tabs;
-  const KOFI_URL = "https://ko-fi.com/";
   const NORMAL_BEAT_MS = 230;
-  const BOW_BEAT_MS = 450;
+  // Rare reactions play while the sheet leaves. The words stay in place this long (whisperFade in burn.css).
+  const WHISPER_MS = 780;
+  // Extra time before the receipt, so a reaction on the very last sheet can be read
+  const RARE_RECEIPT_WAIT_MS = 320;
+  // A little longer, so the next sheet doesn't cover the fire or the folding plane
+  const THEME_BEAT_MS = { campfire: 430, "paper-plane": 330 };
   const DOUBLE_TAP_GUARD_MS = 110;
   const STALE_DAYS = 7;
 
@@ -139,10 +143,44 @@
   ];
 
   const RARE_TYPES = [
-    { key: "bow", text: "thank you..." },
+    { key: "thanks", text: "Thank you!" },
     { key: "blush", text: "aww, stop it..." },
     { key: "cry", text: "i was useful, right?" }
   ];
+
+  const YEAR_END_COPY = {
+    keepLabel: "Bring to 2027 →",
+    kicker: "2026 → 2027",
+    title: "Heaven's Receipt",
+    burnedLabel: "Thanked & released",
+    keptLabel: "Brought to 2027",
+    closeLabel: "Close & enjoy 2027",
+    summary: (n) => `You thanked ${n} tab${n === 1 ? "" : "s"} and traveled light into 2027.`,
+    summaryNone: "Every tab made the cut for 2027.",
+    exportTitle: "Heaven's Receipt (2026 → 2027)",
+    exportTitleTxt: "Heaven's Receipt (2026 -> 2027)",
+    burnedHeading: "Thanked & Released",
+    keptHeading: "Brought to 2027",
+    fileName: "heavens-receipt-2026.txt"
+  };
+
+  const EVERYDAY_COPY = {
+    keepLabel: "Keep →",
+    kicker: "Everyday",
+    title: "Tab Receipt",
+    burnedLabel: "Let go",
+    keptLabel: "Kept",
+    closeLabel: "Close & get back to it",
+    summary: (n) => `You let go of ${n} tab${n === 1 ? "" : "s"}.`,
+    summaryNone: "You kept every tab.",
+    exportTitle: "Tab Receipt",
+    exportTitleTxt: "Tab Receipt",
+    burnedHeading: "Let Go",
+    keptHeading: "Kept",
+    fileName: "tab-receipt.txt"
+  };
+
+  const copy = () => (TabBurnPro.isEveryday() ? EVERYDAY_COPY : YEAR_END_COPY);
 
   const els = {
     doorFlash: document.getElementById("doorFlash"),
@@ -157,6 +195,11 @@
     controls: document.getElementById("controls"),
     burnBtn: document.getElementById("burnBtn"),
     keepBtn: document.getElementById("keepBtn"),
+    keepLabel: document.getElementById("keepLabel"),
+    receiptKicker: document.getElementById("receiptKicker"),
+    receiptTitle: document.getElementById("receiptTitle"),
+    burnedLabel: document.getElementById("burnedLabel"),
+    keptLabel: document.getElementById("keptLabel"),
     receiptView: document.getElementById("receiptView"),
     receiptSummary: document.getElementById("receiptSummary"),
     statBurned: document.getElementById("statBurned"),
@@ -165,8 +208,7 @@
     receiptList: document.getElementById("receiptList"),
     copyMdBtn: document.getElementById("copyMdBtn"),
     saveTxtBtn: document.getElementById("saveTxtBtn"),
-    closeBtn: document.getElementById("closeBtn"),
-    kofiLink: document.getElementById("kofiLink")
+    closeBtn: document.getElementById("closeBtn")
   };
 
   let uidCounter = 1;
@@ -268,6 +310,19 @@
     return null;
   }
 
+  function applyCopy() {
+    const c = copy();
+    els.keepLabel.textContent = c.keepLabel;
+    els.receiptKicker.textContent = c.kicker;
+    els.receiptTitle.textContent = c.title;
+    els.burnedLabel.textContent = c.burnedLabel;
+    els.keptLabel.textContent = c.keptLabel;
+    els.closeBtn.textContent = c.closeLabel;
+
+    const burnedCount = state.burned.filter((t) => t._removed !== false).length;
+    els.receiptSummary.textContent = burnedCount > 0 ? c.summary(burnedCount) : c.summaryNone;
+  }
+
   function triggerDoorFlash() {
     els.doorFlash.classList.remove("is-flashing");
     void els.doorFlash.offsetWidth;
@@ -317,6 +372,7 @@
         return false;
       } catch {
         tabRecord._removed = true;
+        tabRecord._archiveEntry = await TabBurnPro.archiveTab(tabRecord);
         return true;
       }
     })();
@@ -627,7 +683,8 @@
     return fb;
   }
 
-  function renderActivePaper(tab, animateEnter) {
+  function renderActivePaper(tab, animateEnter, behindFlight = false) {
+    els.activeSlot.classList.toggle("is-behind-flight", behindFlight);
     els.activeSlot.replaceChildren();
     const paper = buildPaperElement(tab, { isClone: false, animateEnter });
     els.activeSlot.appendChild(paper);
@@ -641,76 +698,72 @@
     }
   }
 
+  function createEmbers() {
+    const embers = document.createElement("div");
+    embers.className = "embers";
+    const between = (min, max) => min + Math.random() * (max - min);
+    for (let i = 0; i < 24; i += 1) {
+      const ember = document.createElement("span");
+      ember.className = i % 3 === 0 ? "ash" : "ember";
+      ember.style.setProperty("--from", `${between(-7, 7).toFixed(1)}vh`);
+      ember.style.setProperty("--drift", `${between(-26, 26).toFixed(1)}vw`);
+      ember.style.setProperty("--rise", `${between(-72, -38).toFixed(1)}vh`);
+      ember.style.setProperty("--delay", `${Math.round(between(130, 430))}ms`);
+      embers.appendChild(ember);
+    }
+    return embers;
+  }
+
+  // The words sit outside the departing sheet, so they stay readable while it shrinks away
+  function showWhisper(text) {
+    els.flightLayer.querySelector(".rare-note")?.remove();
+    const note = document.createElement("div");
+    note.className = "flight-item rare-note";
+    const whisper = document.createElement("div");
+    whisper.className = "rare-whisper";
+    whisper.textContent = text;
+    note.appendChild(whisper);
+    els.flightLayer.appendChild(note);
+    setTimeout(() => note.remove(), WHISPER_MS);
+  }
+
+  function addRareReaction(item, paper, rare) {
+    item.classList.add(`rare-${rare.key}`);
+
+    const markClass = { blush: "blush-cheek", cry: "tear-drop" }[rare.key];
+    if (!markClass) return;
+    ["left", "right"].forEach((side) => {
+      const mark = document.createElement("div");
+      mark.className = `${markClass} ${side}`;
+      // On the wrap, not the sheet, so the folded plane's faces don't cover it
+      paper.appendChild(mark);
+    });
+  }
+
   function spawnBurnFlight(tab, rare, delayMs = 0) {
     setTimeout(() => {
       const item = document.createElement("div");
       item.className = "flight-item";
 
+      const paper = buildPaperElement(tab, { isClone: true });
+      item.appendChild(paper);
+
       let durationMs = 540;
-
-      if (rare && rare.key === "bow") {
-        const stage = document.createElement("div");
-        stage.className = "bow-stage";
-
-        const bottomHalf = document.createElement("div");
-        bottomHalf.className = "bow-half bow-half-bottom";
-        bottomHalf.appendChild(buildPaperElement(tab, { isClone: true }));
-
-        const creaseShadow = document.createElement("div");
-        creaseShadow.className = "bow-crease-shadow";
-
-        const topHalf = document.createElement("div");
-        topHalf.className = "bow-half bow-half-top";
-        topHalf.appendChild(buildPaperElement(tab, { isClone: true }));
-
-        stage.appendChild(bottomHalf);
-        stage.appendChild(creaseShadow);
-        stage.appendChild(topHalf);
-        item.appendChild(stage);
-
-        const whisper = document.createElement("div");
-        whisper.className = "rare-whisper";
-        whisper.textContent = rare.text;
-        item.appendChild(whisper);
-
-        item.classList.add("anim-rare-bow");
-        durationMs = 940;
+      if (TabBurnPro.theme() === "campfire") {
+        item.classList.add("anim-campfire");
+        item.appendChild(createEmbers());
+        durationMs = 1450;
+      } else if (TabBurnPro.theme() === "paper-plane") {
+        item.classList.add("anim-plane");
+        durationMs = 780;
       } else {
-        const paper = buildPaperElement(tab, { isClone: true });
-        const sheet = paper.querySelector(".paper-sheet");
-        item.appendChild(paper);
-
-        if (rare) {
-          const whisper = document.createElement("div");
-          whisper.className = "rare-whisper";
-          whisper.textContent = rare.text;
-          item.appendChild(whisper);
-
-          if (rare.key === "blush") {
-            const cL = document.createElement("div");
-            cL.className = "blush-cheek left";
-            const cR = document.createElement("div");
-            cR.className = "blush-cheek right";
-            sheet.appendChild(cL);
-            sheet.appendChild(cR);
-            item.classList.add("anim-rare-blush");
-            durationMs = 700;
-          } else if (rare.key === "cry") {
-            const tL = document.createElement("div");
-            tL.className = "tear-drop left";
-            const tR = document.createElement("div");
-            tR.className = "tear-drop right";
-            sheet.appendChild(tL);
-            sheet.appendChild(tR);
-            item.classList.add("anim-rare-cry");
-            durationMs = 720;
-          }
-        } else {
-          item.classList.add("anim-ascend");
-        }
+        item.classList.add("anim-ascend");
       }
 
+      if (rare) addRareReaction(item, paper, rare);
+
       els.flightLayer.appendChild(item);
+      if (rare) showWhisper(rare.text);
       setTimeout(() => item.remove(), durationMs + 60);
     }, delayMs);
   }
@@ -758,6 +811,7 @@
     els.activeSlot.replaceChildren();
 
     let nextDelay = NORMAL_BEAT_MS;
+    let receiptWait = 200;
 
     if (action === "burn") {
       tab._removed = true;
@@ -765,9 +819,8 @@
       state.history.push({ type: "burn", items: [tab] });
 
       const rare = wasRapid ? null : pickRareReaction();
-      if (rare && rare.key === "bow") {
-        nextDelay = BOW_BEAT_MS;
-      }
+      nextDelay = THEME_BEAT_MS[TabBurnPro.theme()] || NORMAL_BEAT_MS;
+      if (rare) receiptWait += RARE_RECEIPT_WAIT_MS;
       spawnBurnFlight(tab, rare, 0);
       closeRealTabSafely(tab);
     } else {
@@ -777,24 +830,29 @@
     }
 
     updateHud();
+    // The waiting sheets move up right away. Only the next active sheet waits for the beat.
+    renderQueueDomino(false);
 
     if (state.queue.length === 0) {
-      renderQueueDomino(false);
       state.awaitingNext = true;
       state.beatTimer = setTimeout(() => {
         state.awaitingNext = false;
         state.beatTimer = null;
         showReceipt();
-      }, nextDelay + 200);
+      }, nextDelay + receiptWait);
       return;
     }
+
+    // Nothing is left waiting behind the last sheet, so any gap would show.
+    // It slides in right away, underneath the one that is leaving.
+    const isLastSheet = state.queue.length === 1;
+    if (isLastSheet) renderActivePaper(state.queue[0], true, true);
 
     state.awaitingNext = true;
     state.beatTimer = setTimeout(() => {
       state.awaitingNext = false;
       state.beatTimer = null;
-      if (state.queue.length > 0) {
-        renderQueueDomino(false);
+      if (!isLastSheet) {
         renderActivePaper(state.queue[0], true);
       }
     }, nextDelay);
@@ -873,7 +931,8 @@
         if (!state.isDemo && HAS_CHROME_TABS && tab._removed !== false && isSafeHttpUrl(tab.url)) {
           try {
             const reopened = await chrome.tabs.create({ url: tab.url, active: false });
-            restored.push(ensureUid({ ...tab, id: reopened.id, windowId: reopened.windowId, _removed: undefined }));
+            await TabBurnPro.unarchive(tab._archiveEntry);
+            restored.push(ensureUid({ ...tab, id: reopened.id, windowId: reopened.windowId, _removed: undefined, _archiveEntry: undefined }));
           } catch {
             restored.push(ensureUid({ ...tab, _removed: undefined }));
           }
@@ -901,9 +960,7 @@
 
     els.statBurned.textContent = String(burnedCount);
     els.statKept.textContent = String(keptCount);
-    els.receiptSummary.textContent = burnedCount > 0
-      ? `You thanked ${burnedCount} tab${burnedCount === 1 ? "" : "s"} and traveled light into 2027.`
-      : "Every tab made the cut for 2027.";
+    applyCopy();
 
     els.receiptList.replaceChildren();
     if (burnedCount === 0) {
@@ -923,27 +980,21 @@
         els.receiptList.appendChild(li);
       });
     }
-
-    if (KOFI_URL && KOFI_URL !== "https://ko-fi.com/") {
-      els.kofiLink.href = KOFI_URL;
-      els.kofiLink.classList.remove("hidden");
-    } else {
-      els.kofiLink.classList.add("hidden");
-    }
   }
 
   function buildReceiptText(asMarkdown) {
     const actualBurned = state.burned.filter((t) => t._removed !== false);
+    const c = copy();
     const lines = [
-      asMarkdown ? "# Heaven's Receipt (2026 → 2027)" : "Heaven's Receipt (2026 -> 2027)",
+      asMarkdown ? `# ${c.exportTitle}` : c.exportTitleTxt,
       "",
-      `Thanked & released: ${actualBurned.length}`,
-      `Brought to 2027: ${state.kept.length}`,
+      `${c.burnedLabel}: ${actualBurned.length}`,
+      `${c.keptLabel}: ${state.kept.length}`,
       ""
     ];
 
     if (actualBurned.length > 0) {
-      lines.push(asMarkdown ? "## Thanked & Released" : "--- Thanked & Released ---");
+      lines.push(asMarkdown ? `## ${c.burnedHeading}` : `--- ${c.burnedHeading} ---`);
       actualBurned.forEach((t) => {
         const title = t.title || parseHost(t.url) || "Untitled";
         lines.push(asMarkdown ? `- [${title}](${t.url})` : `- ${title} (${t.url})`);
@@ -952,7 +1003,7 @@
     }
 
     if (state.kept.length > 0) {
-      lines.push(asMarkdown ? "## Brought to 2027" : "--- Brought to 2027 ---");
+      lines.push(asMarkdown ? `## ${c.keptHeading}` : `--- ${c.keptHeading} ---`);
       state.kept.forEach((t) => {
         const title = t.title || parseHost(t.url) || "Untitled";
         lines.push(asMarkdown ? `- [${title}](${t.url})` : `- ${title} (${t.url})`);
@@ -980,7 +1031,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "heavens-receipt-2026.txt";
+    a.download = copy().fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1025,7 +1076,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.repeat) return;
+    if (e.repeat || TabBurnPro.isPanelOpen()) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -1060,5 +1111,9 @@
     }
   });
 
-  loadRealTabs();
+  TabBurnPro.onChange(applyCopy);
+  TabBurnPro.ready.then(() => {
+    applyCopy();
+    loadRealTabs();
+  });
 })();

@@ -19,6 +19,8 @@
     <div class="hud-right">
       <button id="staleBatchBtn" class="hud-btn hud-btn-warm hidden" type="button"></button>
       <button id="demoBtn" class="hud-btn" type="button">Demo (12)</button>
+      <button id="archiveBtn" class="hud-btn hud-btn-quiet hidden" type="button">Archive</button>
+      <button id="proBtn" class="hud-btn hud-btn-quiet" type="button">Pro</button>
     </div>
   </header>
 
@@ -40,7 +42,7 @@
         </span>
       </button>
       <button id="keepBtn" class="action-btn btn-keep" type="button">
-        <span class="btn-label">Bring to 2027 →</span>
+        <span id="keepLabel" class="btn-label">Bring to 2027 →</span>
         <span class="btn-key">→</span>
       </button>
     </div>
@@ -48,18 +50,18 @@
 
   <section id="receiptView" class="receipt-view hidden" aria-live="polite">
     <div class="receipt-card">
-      <p class="receipt-kicker">2026 → 2027</p>
-      <h1 class="receipt-title">Heaven's Receipt</h1>
+      <p id="receiptKicker" class="receipt-kicker">2026 → 2027</p>
+      <h1 id="receiptTitle" class="receipt-title">Heaven's Receipt</h1>
       <p id="receiptSummary" class="receipt-summary"></p>
 
       <div class="receipt-stats">
         <div class="stat-box">
           <span id="statBurned" class="stat-num">0</span>
-          <span class="stat-label">Thanked &amp; released</span>
+          <span id="burnedLabel" class="stat-label">Thanked &amp; released</span>
         </div>
         <div class="stat-box">
           <span id="statKept" class="stat-num">0</span>
-          <span class="stat-label">Brought to 2027</span>
+          <span id="keptLabel" class="stat-label">Brought to 2027</span>
         </div>
       </div>
 
@@ -80,17 +82,111 @@
       </div>
 
       <div class="receipt-footer">
-        <a id="kofiLink" class="kofi-link" href="https://ko-fi.com/" target="_blank" rel="noopener noreferrer">
-          Leave a thank-you coffee ($5)
-        </a>
+        <button id="receiptProBtn" class="receipt-sub-btn" type="button"></button>
         <p class="maker-line">
-          Made by Yuta (<a href="https://x.com/jpgateway_dev" target="_blank" rel="noopener noreferrer">@jpgateway_dev</a>)
+          Made by Burn Studio (<a href="https://x.com/jpgateway_dev" target="_blank" rel="noopener noreferrer">@jpgateway_dev</a>)
           · Also built <a href="https://github.com/AIsenpai-ait/burn-note" target="_blank" rel="noopener noreferrer">Burn Note for Claude</a>
         </p>
       </div>
     </div>
   </section>
 
+  <dialog id="archiveDialog" class="panel panel-archive" tabindex="-1" autofocus aria-labelledby="archiveHeading">
+    <div class="panel-body">
+      <div class="panel-head">
+        <h2 id="archiveHeading">Burn Archive</h2>
+        <button class="panel-close" type="button" aria-label="Close">×</button>
+      </div>
+      <input id="archiveSearch" class="panel-input" type="search" placeholder="Search title or URL" aria-label="Search title or URL" autocomplete="off" spellcheck="false" />
+      <div id="archiveChips" class="chips" role="group" aria-label="Filter by site"></div>
+      <p id="archiveStatus" class="panel-note" role="status"></p>
+      <div id="archiveList" class="archive-list"></div>
+      <button id="archiveClearBtn" class="receipt-sub-btn panel-quiet-btn" type="button" hidden>Clear archive</button>
+    </div>
+  </dialog>
+
+  <dialog id="proDialog" class="panel" aria-labelledby="proHeading">
+    <div class="panel-body">
+      <div class="panel-head">
+        <h2 id="proHeading">Tab Burn Pro</h2>
+        <button class="panel-close" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div id="proLocked" class="panel-section">
+        <div class="theme-previews">
+          <figure><button type="button" aria-label="Enlarge Heaven"><img src="bg-everyday.jpg" alt="" loading="lazy" /></button><figcaption>Heaven</figcaption></figure>
+          <figure><button type="button" aria-label="Enlarge Campfire"><img src="bg-campfire.jpg" alt="" loading="lazy" /></button><figcaption>Campfire</figcaption></figure>
+          <figure><button type="button" aria-label="Enlarge Paper Plane"><img src="bg-paper-plane.jpg" alt="" loading="lazy" /></button><figcaption>Paper Plane</figcaption></figure>
+        </div>
+        <ul class="panel-features">
+          <li><strong>Burn Archive:</strong> the free receipt is gone once you close it. Pro keeps your last 1,000 closed tabs on this browser, so you can search by title or site, find the one you need, and reopen it.</li>
+          <li><strong>Everyday Mode:</strong> use it all year, with a quiet tab count on the icon.</li>
+          <li><strong>Two more themes:</strong> Campfire and Paper Plane, for Everyday Mode.</li>
+        </ul>
+        <a class="panel-btn" href="https://buy.polar.sh/polar_cl_yOm5yh9FrtFTc7xm9ByObJSaXGdwrtEekcrTP0K1lnM" target="_blank" rel="noopener noreferrer">Get Pro · $7 one-time</a>
+        <p class="panel-note">No subscription. The year-end ritual stays free.</p>
+        <form id="licenseForm" class="license-form">
+          <label for="licenseInput">Already have a key?</label>
+          <div class="license-row">
+            <input id="licenseInput" class="panel-input" type="text" placeholder="TBPRO-..." autocomplete="off" spellcheck="false" />
+            <button id="activateBtn" class="panel-btn" type="submit">Activate</button>
+          </div>
+          <p class="panel-note">Only your key and a generic label are sent to polar.sh. Your tabs are not.</p>
+        </form>
+        <div id="leftoverArchive" class="leftover" hidden>
+          <p id="leftoverText" class="panel-note"></p>
+          <button id="leftoverClearBtn" class="receipt-sub-btn" type="button">Clear archive</button>
+        </div>
+      </div>
+
+      <div id="proUnlocked" class="panel-section" hidden>
+        <div class="setting" role="group" aria-labelledby="modeLabel">
+          <span id="modeLabel">Mode</span>
+          <div class="segmented">
+            <button type="button" data-setting="mode" data-value="year-end">Year-End (2026 → 2027)</button>
+            <button type="button" data-setting="mode" data-value="everyday">Everyday</button>
+          </div>
+        </div>
+        <div class="setting" role="group" aria-labelledby="themeLabel">
+          <span id="themeLabel">Theme</span>
+          <div class="segmented">
+            <button type="button" data-setting="theme" data-value="heaven">Heaven</button>
+            <button type="button" data-setting="theme" data-value="campfire">Campfire</button>
+            <button type="button" data-setting="theme" data-value="paper-plane">Paper Plane</button>
+          </div>
+          <p id="themeNote" class="panel-note">Choosing Campfire or Paper Plane switches you to Everyday Mode.</p>
+        </div>
+        <div class="setting">
+          <div class="setting-head">
+            <label for="badgeSelect">Show tab count on the icon</label>
+            <button class="hint-btn" type="button" popovertarget="badgeHint" aria-label="About the tab count">?</button>
+          </div>
+          <div id="badgeHint" class="hint" popover>
+            <div class="hint-toolbar" aria-hidden="true">
+              <span class="hint-address"></span>
+              <span class="hint-icon"><img src="icons/icon48.png" alt="" /><span class="hint-badge">25</span></span>
+            </div>
+            <p>Once you have this many open tabs, a small count appears on the toolbar icon. Pinned tabs aren't counted.</p>
+          </div>
+          <select id="badgeSelect" class="panel-input">
+            <option value="15">15 tabs or more</option>
+            <option value="25">25 tabs or more</option>
+            <option value="40">40 tabs or more</option>
+            <option value="0">Off</option>
+          </select>
+        </div>
+        <button id="deactivateBtn" class="receipt-sub-btn panel-quiet-btn" type="button">Deactivate on this browser</button>
+      </div>
+
+      <p id="proMessage" class="panel-message" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog id="previewDialog" class="preview-dialog" aria-label="Theme preview">
+    <button class="preview-image" type="button" aria-label="Close preview"><img id="previewImage" alt="" /></button>
+  </dialog>
+
+  <script src="pro.js"></script>
   <script src="burn.js"></script>
 </body>
 </html>

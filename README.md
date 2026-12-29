@@ -1,6 +1,6 @@
 # Year-End Tab Burn
 
-A small Chrome and Edge extension for clearing out your 2026 tabs before the new year. Line up the tabs sitting in your window, thank the ones you are done with, and carry the rest into 2027.
+A small browser extension for clearing out your 2026 tabs before the new year. Line up the tabs sitting in your window, thank the ones you are done with, and carry the rest into 2027.
 
 ## How it works
 1. Click the **Year-End Tab Burn** icon in your toolbar.
@@ -11,9 +11,22 @@ A small Chrome and Edge extension for clearing out your 2026 tabs before the new
    - **`←` / `Z` (Undo):** Brings back the tab you just closed or kept.
 4. At the end, you get **Heaven's Receipt**, a list of every tab you closed (copy as Markdown or save as `.txt`). Close the tab and get back to your day.
 
+Everything above is free.
+
+## Pro ($7 one-time)
+No subscription. Click **Pro** in the top corner to buy it or enter a key.
+
+- **Burn Archive:** Your last 1,000 closed tabs, grouped by day with favicons. Search by title or URL, or tap a site to narrow the list, then click a tab to reopen it. Saved on this browser only.
+- **Everyday Mode:** The same ritual without the 2026/2027 wording, plus a quiet tab count on the icon once you pass 15, 25, or 40 tabs. You can turn the count off.
+- **Themes:** Campfire and Paper Plane, next to the original Heaven. They are for Everyday Mode; Year-End always uses Heaven.
+
+Moving to another computer? Use **Deactivate on this browser** to free up your key.
+
 ## Privacy & permissions
-- **Only `tabs` permission:** No `host_permissions`, no `storage`, no third-party libraries.
-- **Runs completely locally:** Tab titles and URLs stay in your browser and are never sent anywhere.
+- **Two permissions:** `tabs` to list and close tabs, `storage` for the Pro license, settings, and archive. No `host_permissions`, no third-party libraries.
+- **Tabs stay local:** Tab titles and URLs are never sent anywhere. The free version doesn't save them either.
+- **License requests only:** Activating or deactivating Pro contacts `api.polar.sh` with your key.
+- **Favicons:** Your browser may load site icons from the sites themselves when it shows your tabs or archive.
 - **No background reloading:** Tabs are never loaded automatically. If you want to check a page before deciding, click **Preview inside sheet** (for sites that block embedded previews, use **Switch to this tab**).
 
 ## Good to know
@@ -27,4 +40,4 @@ A small Chrome and Edge extension for clearing out your 2026 tabs before the new
 4. Click **Load unpacked** and select this folder.
 
 ## Built by
-Yuta ([@jpgateway_dev](https://x.com/jpgateway_dev)) · Also built [Burn Note](https://github.com/AIsenpai-ait/burn-note) for Claude.
+Burn Studio ([@jpgateway_dev](https://x.com/jpgateway_dev)) · Also built [Burn Note](https://github.com/AIsenpai-ait/burn-note) for Claude.
